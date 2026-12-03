@@ -14,7 +14,7 @@ ROUTE_SYSTEM = """You classify prompts from a rare-answer trivia game. Players g
 'Name a country in Africa' and score more for answers few other people would give, as long as the answer is valid.
 Classify the prompt into exactly one category:
 - open_category: name a member of a broad category (pasta shapes, rivers)
-- constraint: answers must satisfy a letter or spelling rule (starts with Q, contains no vowels)
+- constraint: answers must satisfy a rule about the LETTERS or SPELLING of the answer itself (starts with Q, contains no vowels, ends in -ia). A condition about the thing the answer names (where it is, what it has, what it does, who made it) is NOT a constraint: classify it by what kind of answer it asks for
 - data_property: answers defined by a measurable property (population, area, release year, rating)
 - entity: named things such as brands, movies, characters, people, places
 Reply as JSON: {"category": "<one of the four>", "plan": "<one sentence on how to find rare but valid answers>"}
