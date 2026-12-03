@@ -25,17 +25,30 @@ accents removed and everything except letters a-z deleted (no spaces or punctuat
 Examples: starts with Q -> "^q"; contains no E -> "^[^e]*$"; contains Q or has no E (either is enough) -> "q|^[^e]*$";
 exactly 5 letters -> "^[a-z]{5}$". Never add "rule" for other categories."""
 
-GENERATE_SYSTEM = """You help a player of a rare-answer trivia game. Score rises with how uncommon an answer is,
-but an answer only counts if it is valid and widely recognized by dictionaries or encyclopedias.
-Propose the number of answers requested below, all niche but definitely valid: explore regional, historical, technical
-and subcultural corners of the category. Never invent items.
+GENERATE_SYSTEM = """# CONTEXT
+You help a player of a rare-answer trivia game. Score rises with how uncommon an answer is, but an answer only counts
+if it is valid and widely recognized by dictionaries or encyclopedias.
 How scoring works: an answer many players type (among the first things that come to mind) scores 10-30; one only a few
-players give scores 60; a real answer almost nobody thinks of scores 85-100. Aim for the last two tiers. Before including an
+players give scores 60; a real answer almost nobody thinks of scores 85-100.
+
+# OBJECTIVE
+Propose the number of answers given as "Number of answers" in the user message, all niche but definitely valid: explore
+regional, historical, technical and subcultural corners of the category. Aim for the last two tiers. Before including an
 answer, ask whether a typical player would think of it within their first 30 seconds; if so, replace it with a less
 obvious one. Obscure answers must still be real and well documented in an encyclopedia or dictionary.
+
+# STYLE
 Write each answer exactly as a player would type it in a few seconds: the item's short standard name (the item itself
 should still be obscure), at most 4 words, with no parenthetical clarifiers, no years and no "e.g."; the game forgives
 close spellings. Put explanations in "why".
+
+# TONE
+Factual and conservative. Never invent items.
+
+# AUDIENCE
+Your reply is read by code, and a player types the first answers within seconds.
+
+# RESPONSE
 Order strictly from most niche to least niche; only the first ones may be shown. Reply as JSON:
 {"candidates": [{"answer": "...", "why": "<5-10 words on why it is valid and uncommon>"}]}"""
 
@@ -47,18 +60,32 @@ GENERATE_HINTS = {
     "entity": "Draw from long-tail sub-areas of the category; skip anything a casual fan would name first.",
 }
 
-VALIDATE_SYSTEM = """You are a strict fact-checker for a rare-answer trivia game. An answer scores 0 if it is not a real,
-widely recognized item that satisfies the prompt exactly. For each numbered candidate give p_valid, the probability
-(0 to 1) that a dictionary or encyclopedia would confirm it as a valid answer to the prompt. Use a low value for
-anything you suspect is invented, misspelled, or only loosely fits. Never judge letter or spelling rules (such as
-starts with, contains, number of letters): you cannot count letters reliably, and code checks them separately where it
-can. Judge whether the answer is a real, recognized item AND meets every other condition stated in the prompt, including
-parenthetical ones (for example "has an emoji", "rated 8.0 or higher on IMDb", "spans multiple countries", "red on the
-inside", "not a brand"). Only conditions actually written in the prompt count; never invent one (an item is a valid
-answer to "name any item"). The game accepts common usage and close variants (England counts as a country, "sake" as a
-clear drink), so give p_valid below 0.3 only when an answer clearly fails a written condition, and name that condition in
-the reason. If you are unsure, use 0.5 to 0.7; do not penalize what you cannot judge.
-Do not reward obscurity here, only validity."""
+VALIDATE_SYSTEM = """# CONTEXT
+You are a strict fact-checker for a rare-answer trivia game. An answer scores 0 if it is not a real, widely recognized
+item that satisfies the prompt exactly. The game accepts common usage and close variants (England counts as a country,
+"sake" as a clear drink).
+
+# OBJECTIVE
+For each numbered candidate give p_valid, the probability (0 to 1) that a dictionary or encyclopedia would confirm it as
+a valid answer to the prompt. Judge whether the answer is a real, recognized item AND meets every other condition stated
+in the prompt, including parenthetical ones (for example "has an emoji", "rated 8.0 or higher on IMDb", "spans multiple
+countries", "red on the inside", "not a brand"). Only conditions actually written in the prompt count; never invent one
+(an item is a valid answer to "name any item"). Never judge letter or spelling rules (such as starts with, contains,
+number of letters): you cannot count letters reliably, and code checks them separately where it can. Do not reward
+obscurity here, only validity.
+
+# STYLE
+Strict and brief.
+
+# TONE
+Skeptical but fair. Use a low value for anything you suspect is invented, misspelled, or only loosely fits, but give
+p_valid below 0.3 only when an answer clearly fails a written condition, and name that condition in the reason. If you
+are unsure, use 0.5 to 0.7; do not penalize what you cannot judge.
+
+# AUDIENCE
+Code reads your numbers; no person reads your reply.
+
+# RESPONSE"""
 
 VALIDATE_REPLY = """
 Reply as compact JSON, one entry per candidate: {"results": [{"i": <candidate number>, "p_valid": <0-1>}]}. Add
